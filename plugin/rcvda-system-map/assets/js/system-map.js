@@ -4,7 +4,7 @@
   try{ var F=window.cytoscapeFcose||window['cytoscape-fcose']; if(window.cytoscape&&F&&!window.__rcvdaFcose){window.cytoscape.use(F);window.__rcvdaFcose=1;} }catch(e){}
 
   var COLT={"Statutory body":"#1f4e79","NHS body":"#0b7285","Emergency service":"#c92a2a","Partnership / board":"#6741d9","VCSE org":"#2f9e44","Education":"#e8590c","Funder":"#f08c00","Programme / evidence":"#495057","Role / post":"#a61e4d","Representative body":"#7048e8","Geography (LA)":"#868e96","Council internal":"#868e96"};
-  var COLS={"officer":"#495057","member":"#a61e4d","committee":"#6741d9","practice":"#3bc9db","board":"#f59f00","pharmacy":"#12b886","pharmacy owner":"#0b7a5c"};
+  var COLS={"officer":"#495057","member":"#a61e4d","committee":"#6741d9","practice":"#3bc9db","branch":"#1098ad","board":"#f59f00","pharmacy":"#12b886","pharmacy owner":"#0b7a5c"};
   var KIND={"governance":"#212529","officer":"#1c7ed6","political":"#e64980","commissioning":"#0ca678","funding":"#f08c00","membership":"#adb5bd","delivery":"#7048e8","party":"#868e96"};
   // Political-party colours (by party name = party-node id)
   var PARTYC={"Labour Party":"#E4003B","Labour and Co-operative Party":"#E4003B","Reform UK":"#12B6CF","Conservative and Unionist Party":"#0087DC","Liberal Democrats":"#FAA61A","Green Party":"#02A95B","Independent":"#868e96","Independent Union":"#868e96"};
@@ -14,7 +14,7 @@
                 "E47000006":"#2A3B72","south-tees":"#2A3B72","north-tees":"#2A3B72","cleveland":"#2A3B72","E12000001":"#B7410E"};
   var BOROUGH_KEY=[["Darlington","#900030"],["Hartlepool","#248000"],["Middlesbrough","#EF8A00"],["Redcar & Cleveland","#217887"],["Stockton-on-Tees","#1D8AD7"],["Tees Valley / combined","#2A3B72"],["North East","#B7410E"]];
   function nodeColor(d){if(d.type==="Political party")return PARTYC[d.id]||"#495057";if(d.subtype==="pharmacy"||d.subtype==="pharmacy owner")return COLS[d.subtype];return d.org?(COLS[d.subtype]||"#868e96"):(COLT[d.type]||"#888");}
-  function nodeShape(d){ if(d.type==="Political party") return "pentagon"; if(d.subtype==="pharmacy") return "ellipse"; if(d.subtype==="pharmacy owner") return "round-rectangle"; if(!d.org) return "ellipse"; if(d.subtype==="member") return "diamond"; if(d.subtype==="committee") return "round-hexagon"; if(d.subtype==="practice") return "ellipse"; if(d.subtype==="board") return "diamond"; return "round-rectangle";}
+  function nodeShape(d){ if(d.type==="Political party") return "pentagon"; if(d.subtype==="pharmacy") return "ellipse"; if(d.subtype==="pharmacy owner") return "round-rectangle"; if(!d.org) return "ellipse"; if(d.subtype==="member") return "diamond"; if(d.subtype==="committee") return "round-hexagon"; if(d.subtype==="branch") return "tag"; if(d.subtype==="practice") return "ellipse"; if(d.subtype==="board") return "diamond"; return "round-rectangle";}
   function edgeColor(e){ var k=e.data('kind'); if(k==='party'){ return PARTYC[e.target().id()]||'#868e96'; } return KIND[k]||'#c4cad2'; }
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 
@@ -95,6 +95,7 @@
    + '<div class="rsm-li" style="cursor:default"><span class="rsm-sw" style="background:#a61e4d;border-radius:50%"></span>Cabinet member (internal)</div>'
    + '<div class="rsm-li" style="cursor:default"><span class="rsm-sw" style="background:#f59f00"></span>Non-exec / board</div>'
    + '<div class="rsm-li" style="cursor:default"><span class="rsm-sw" style="background:#3bc9db;border-radius:50%"></span>GP practice</div>'
+   + '<div class="rsm-li" style="cursor:default"><span class="rsm-sw" style="background:#1098ad"></span>GP branch site</div>'
    + '<div class="rsm-li" style="cursor:default"><span class="rsm-sw" style="background:#12b886;border-radius:50%"></span>Community pharmacy</div>'
    + '<div class="rsm-li" style="cursor:default"><span class="rsm-sw" style="background:#0b7a5c"></span>Pharmacy owner</div>'
    + '<h3>Relationship type</h3>'
@@ -196,7 +197,7 @@
     function clearSel(){ cy.elements().removeClass('rsm-hl rsm-faded rsm-sel'); container.classList.remove('rsm-detail-open'); }
 
     function relList(n,kind){ var out=[]; n.connectedEdges().forEach(function(ed){ if(ed.data('kind')!==kind) return; if(ed.source().style('display')!=='element'||ed.target().style('display')!=='element') return; var outgoing=ed.source().id()===n.id(); var other=outgoing?ed.target():ed.source(); out.push(outgoing?'<div class="rsm-rel"><span class="rsm-v">'+esc(ed.data('label'))+'</span> → '+esc(other.data('label'))+'</div>':'<div class="rsm-rel">'+esc(other.data('label'))+' <span class="rsm-v">'+esc(ed.data('label'))+'</span> → this</div>'); }); return out.join(''); }
-    function showDetail(n){ var d=n.data(),col=nodeColor(d); var kn=d.org?(d.subtype==='officer'?'Officer':d.subtype==='member'?'Cabinet member':d.subtype==='practice'?'GP practice':d.subtype==='board'?'Non-executive / board':'Committee'):d.type;
+    function showDetail(n){ var d=n.data(),col=nodeColor(d); var kn=d.org?(d.subtype==='officer'?'Officer':d.subtype==='member'?'Cabinet member':d.subtype==='practice'?'GP practice':d.subtype==='branch'?'Branch site':d.subtype==='board'?'Non-executive / board':'Committee'):d.type;
       var h='<button class="rsm-cx" aria-label="Close">×</button><span class="rsm-tag" style="background:'+col+'">'+esc(kn)+'</span><h4>'+esc(d.label)+'</h4>';
       var per=d.person_ref?peopleById[d.person_ref]:null;
       var pname=(per&&per.name)||d.person;
