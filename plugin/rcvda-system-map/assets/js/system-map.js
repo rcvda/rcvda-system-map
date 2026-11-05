@@ -10,9 +10,15 @@
   var PARTYC={"Labour Party":"#E4003B","Labour and Co-operative Party":"#E4003B","Reform UK":"#12B6CF","Conservative and Unionist Party":"#0087DC","Liberal Democrats":"#FAA61A","Green Party":"#02A95B","Independent":"#868e96","Independent Union":"#868e96"};
   // Tees Valley borough colours — the fixed RCVDA standard (see _Standards_Org/DESIGN.md).
   // Keyed by ONS GSS code and by the multi-borough grouping slugs used in the data.
-  var BOROUGHC={"E06000001":"#248000","E06000002":"#EF8A00","E06000003":"#217887","E06000004":"#1D8AD7","E06000005":"#900030",
-                "E47000006":"#2A3B72","south-tees":"#2A3B72","north-tees":"#2A3B72","cleveland":"#2A3B72","E12000001":"#B7410E"};
-  var BOROUGH_KEY=[["Darlington","#900030"],["Hartlepool","#248000"],["Middlesbrough","#EF8A00"],["Redcar & Cleveland","#217887"],["Stockton-on-Tees","#1D8AD7"],["Tees Valley / combined","#2A3B72"],["North East","#B7410E"]];
+  // Resolve an rcvda-core estate colour token to its live value, falling back to
+  // the DESIGN.md hex when the token is absent (map running without rcvda-core).
+  // Reading live also picks up the dark-mode variants the tokens flip to.
+  function cssVar(name,fallback){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v||fallback; }catch(e){ return fallback; } }
+  // GSS code / grouping slug -> [token, fallback hex]. North East rust has no core token.
+  var BOROUGH_TOKEN={"E06000001":["--la-hartlepool","#248000"],"E06000002":["--la-middlesbrough","#EF8A00"],"E06000003":["--la-redcar-cleveland","#217887"],"E06000004":["--la-stockton","#1D8AD7"],"E06000005":["--la-darlington","#900030"],
+                "E47000006":["--tv-navy","#2A3B72"],"south-tees":["--tv-navy","#2A3B72"],"north-tees":["--tv-navy","#2A3B72"],"cleveland":["--tv-navy","#2A3B72"],"E12000001":[null,"#B7410E"]};
+  function boroughHex(key){ var t=BOROUGH_TOKEN[key]; if(!t) return null; return t[0]?cssVar(t[0],t[1]):t[1]; }
+  var BOROUGH_KEY=[["Darlington","--la-darlington","#900030"],["Hartlepool","--la-hartlepool","#248000"],["Middlesbrough","--la-middlesbrough","#EF8A00"],["Redcar & Cleveland","--la-redcar-cleveland","#217887"],["Stockton-on-Tees","--la-stockton","#1D8AD7"],["Tees Valley / combined","--tv-navy","#2A3B72"],["North East",null,"#B7410E"]];
   function nodeColor(d){if(d.type==="Political party")return PARTYC[d.id]||"#495057";if(d.subtype==="pharmacy"||d.subtype==="pharmacy owner")return COLS[d.subtype];return d.org?(COLS[d.subtype]||"#868e96"):(COLT[d.type]||"#888");}
   function nodeShape(d){ if(d.type==="Political party") return "pentagon"; if(d.subtype==="pharmacy") return "ellipse"; if(d.subtype==="pharmacy owner") return "round-rectangle"; if(!d.org) return "ellipse"; if(d.subtype==="member") return "diamond"; if(d.subtype==="committee") return "round-hexagon"; if(d.subtype==="branch") return "tag"; if(d.subtype==="practice") return "ellipse"; if(d.subtype==="board") return "diamond"; return "round-rectangle";}
   function edgeColor(e){ var k=e.data('kind'); if(k==='party'){ return PARTYC[e.target().id()]||'#868e96'; } return KIND[k]||'#c4cad2'; }
@@ -151,7 +157,7 @@
     var colourMode='type';
     function partyOf(d){ if(d.type==='Political party') return d.id; if(d.person_ref){ var per=peopleById[d.person_ref]; if(per&&per.kind==='elected'){ return (per.mandate&&per.mandate.party)||'Independent'; } } return null; }
     function partyColour(d){ var p=partyOf(d); return p?(PARTYC[p]||'#adb5bd'):'#ced4da'; }
-    function boroughColour(d){ return BOROUGHC[d.area]||'#ced4da'; }
+    function boroughColour(d){ return boroughHex(d.area)||'#ced4da'; }
     function nodeColorMode(d){ if(colourMode==='party') return partyColour(d); if(colourMode==='borough') return boroughColour(d); return nodeColor(d); }
     function reColour(){ cy.nodes().forEach(function(n){ if(n.isParent())return; n.style('background-color',nodeColorMode(n.data())); }); }
     function recomputeLens(){ lensKey=q('.rsm-lens')?q('.rsm-lens').value:lensKey;
@@ -240,7 +246,7 @@
         if(hasInd){var oi=document.createElement('option');oi.value='Independent';oi.textContent='Independent / none';sel.appendChild(oi);} }
       var key=q('.rsm-partykey'); if(key){ partyNodes.forEach(function(p){ var el=document.createElement('div'); el.className='rsm-li'; el.style.cursor='default'; el.innerHTML='<span class="rsm-sw" style="background:'+(PARTYC[p]||'#adb5bd')+';border-radius:50%"></span>'+esc(p); key.appendChild(el); }); }
     })();
-    (function(){ var bk=q('.rsm-boroughkey'); if(bk){ BOROUGH_KEY.forEach(function(b){ var el=document.createElement('div'); el.className='rsm-li'; el.style.cursor='default'; el.innerHTML='<span class="rsm-sw" style="background:'+b[1]+'"></span>'+esc(b[0]); bk.appendChild(el); }); } })();
+    (function(){ var bk=q('.rsm-boroughkey'); if(bk){ BOROUGH_KEY.forEach(function(b){ var el=document.createElement('div'); el.className='rsm-li'; el.style.cursor='default'; el.innerHTML='<span class="rsm-sw" style="background:'+(b[1]?cssVar(b[1],b[2]):b[2])+'"></span>'+esc(b[0]); bk.appendChild(el); }); } })();
     // legend
     var counts={}; data.nodes.forEach(function(n){if(!n.data.org&&n.data.subtype!=='pharmacy owner')counts[n.data.type]=(counts[n.data.type]||0)+1;});
     var legend=q('.rsm-legend');
