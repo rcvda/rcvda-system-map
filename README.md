@@ -105,4 +105,4 @@ making WordPress the live datastore, front-end unchanged.
 
 ## Licence
 
-GPL-2.0-or-later (see `LICENSE`). Content © RCVDA.
+MIT (see `LICENSE`). Content © RCVDA.

@@ -4,7 +4,7 @@
  * Description:       Reusable interactive network-map tool for RCVDA. Renders a Cytoscape.js graph via the [rcvda_system_map] shortcode — live from a public GitHub data repo (jsDelivr CDN) with automatic fallback to a bundled copy, or fully self-contained. Coded geography with switchable lenses (Tees Valley, South Tees, boroughs, ceremonial counties, constituencies). Data lives in rcvda/tees-valley-system-map.
  * Version:           0.7.5
  * Author:            RCVDA
- * License:           GPL-2.0-or-later
+ * License:           MIT
  * Text Domain:       rcvda-system-map
  * Update URI:        https://github.com/rcvda/rcvda-system-map
  * Primary Branch:    main

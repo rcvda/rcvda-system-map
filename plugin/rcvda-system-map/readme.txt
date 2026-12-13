@@ -3,7 +3,7 @@ Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
 Stable tag: 0.7.2
-License: GPLv2 or later
+License: MIT
 
 Reusable interactive network-map tool for RCVDA. Ships loaded with the South Tees public system dataset.
 
