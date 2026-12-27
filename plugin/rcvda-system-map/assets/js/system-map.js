@@ -142,6 +142,8 @@
   function build(container,data,title){
     container.innerHTML=UI;
     var q=function(s){return container.querySelector(s);};
+    function rsmCV(n,f){try{var v=getComputedStyle(container).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}
+    function rsmTheme(){try{var nl=rsmCV('--rsm-node-label','#2b2f33');cy.nodes().forEach(function(n){if(n.isParent()){n.style({'background-color':rsmCV('--rsm-parent-bg','#eef1f5'),'border-color':rsmCV('--rsm-parent-bd','#d4dae1'),'color':rsmCV('--rsm-parent-ink','#8a94a0')});}else{n.style('color',nl);}});cy.edges().style({'color':rsmCV('--rsm-edge-ink','#495057'),'text-background-color':rsmCV('--rsm-edge-labelbg','#fff')});reColour();}catch(e){}}
     q('.rsm-header h2').textContent=title||'System map';
 
     // lens: initial scope from the shortcode (data-lens / data-context), switchable in the sidebar
@@ -179,6 +181,9 @@
       {selector:'edge.rsm-hl',style:{'opacity':.95,'width':function(e){return Math.max(2,(e.data('weight')||1)+1);},'label':'data(label)','font-size':7.5,'color':'#495057','text-rotation':'autorotate','text-background-color':'#fff','text-background-opacity':.9,'text-background-padding':2}},
       {selector:'node.rsm-sel',style:{'border-width':3,'border-color':'#1f4e79','border-style':'solid'}}
      ]});
+    rsmTheme();
+    try{var _rsmMQ=window.matchMedia('(prefers-color-scheme:dark)');if(_rsmMQ.addEventListener)_rsmMQ.addEventListener('change',rsmTheme);else if(_rsmMQ.addListener)_rsmMQ.addListener(rsmTheme);}catch(e){}
+    try{new MutationObserver(rsmTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}
 
     var layouts={
       fcose:function(){return {name:'fcose',quality:'default',animate:true,animationDuration:500,randomize:true,nodeSeparation:75,packComponents:true,nodeRepulsion:6000,idealEdgeLength:70,padding:30};},
@@ -199,7 +204,7 @@
     function toggleOrg(o){ expanded[o]=!expanded[o]; apply(); relayout(); }
     cy.on('tap','node',function(ev){ var n=ev.target,d=n.data(); if(!d.org&&orgSet.indexOf(d.id)>=0){ toggleOrg(d.id);} selectNode(n); });
     cy.on('tap',function(ev){ if(ev.target===cy) clearSel(); });
-    function selectNode(n){ cy.elements().removeClass('rsm-hl rsm-faded rsm-sel'); cy.elements(':visible').addClass('rsm-faded'); n.closedNeighborhood(':visible').removeClass('rsm-faded').addClass('rsm-hl'); n.addClass('rsm-sel'); showDetail(n); }
+    function selectNode(n){ cy.elements().removeClass('rsm-hl rsm-faded rsm-sel'); cy.elements(':visible').addClass('rsm-faded'); n.closedNeighborhood(':visible').removeClass('rsm-faded').addClass('rsm-hl'); n.addClass('rsm-sel'); n.style('border-color',rsmCV('--rsm-accent','#1f4e79')); showDetail(n); }
     function clearSel(){ cy.elements().removeClass('rsm-hl rsm-faded rsm-sel'); container.classList.remove('rsm-detail-open'); }
 
     function relList(n,kind){ var out=[]; n.connectedEdges().forEach(function(ed){ if(ed.data('kind')!==kind) return; if(ed.source().style('display')!=='element'||ed.target().style('display')!=='element') return; var outgoing=ed.source().id()===n.id(); var other=outgoing?ed.target():ed.source(); out.push(outgoing?'<div class="rsm-rel"><span class="rsm-v">'+esc(ed.data('label'))+'</span> → '+esc(other.data('label'))+'</div>':'<div class="rsm-rel">'+esc(other.data('label'))+' <span class="rsm-v">'+esc(ed.data('label'))+'</span> → this</div>'); }); return out.join(''); }
@@ -257,7 +262,7 @@
       var c=q('.rsm-orgbtns'); c.innerHTML='';
       var cats={}; orgSet.forEach(function(o){var k=orgCat(o);(cats[k]=cats[k]||[]).push(o);});
       var order=['Councils','NHS trusts & groups','Primary Care Networks','Research','Other'];
-      function mkHd(txt){ var h=document.createElement('div'); h.style.cssText='font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#8a94a0;margin:9px 0 3px'; h.textContent=txt; return h; }
+      function mkHd(txt){ var h=document.createElement('div'); h.style.cssText='font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--rsm-muted);margin:9px 0 3px'; h.textContent=txt; return h; }
       function addBtn(o){ var b=document.createElement('button'); b.className='rsm-btn'; b.style.marginTop='4px'; b.textContent=(expanded[o]?'Collapse ':'Expand ')+o; b.onclick=function(){toggleOrg(o);}; c.appendChild(b); }
       order.forEach(function(cat){ if(!cats[cat])return;
         if(cat==='Primary Care Networks'){
