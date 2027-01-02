@@ -87,7 +87,7 @@
    + '<label class="rsm-toggle"><input type="checkbox" class="rsm-context" checked> Show wider context</label>'
    + '<h3>Search</h3><input class="rsm-field rsm-search" placeholder="Find anything…" autocomplete="off" list="">'
    + '<datalist class="rsm-names"></datalist>'
-   + '<h3>Organisations</h3><div class="rsm-orgbtns"></div><button class="rsm-btn rsm-collapseall">Collapse all</button>'
+   + '<details class="rsm-more"><summary>Organisations, filters and key</summary><h3>Organisations</h3><div class="rsm-orgbtns"></div><button class="rsm-btn rsm-collapseall">Collapse all</button>'
    + '<h3>Filter</h3>'
    + '<select class="rsm-field rsm-domain"><option value="">All system domains</option></select>'
    + '<select class="rsm-field rsm-tier"><option value="">All geography tiers</option></select>'
@@ -117,7 +117,7 @@
    + '<h3>Layout</h3><select class="rsm-field rsm-layout"><option value="fcose">Tidy (fcose)</option><option value="cose">Force</option><option value="concentric">Concentric</option><option value="breadthfirst">Hierarchy</option></select>'
    + '<label class="rsm-toggle"><input type="checkbox" class="rsm-sizedeg" checked> Size by connections</label>'
    + '<button class="rsm-btn rsm-fit">Fit to screen</button><button class="rsm-btn rsm-reset">Reset</button>'
-   + '</aside>'
+   + '</details></aside>'
    + '<div class="rsm-cy"></div>'
    + '<div class="rsm-hint">Click an organisation to expand its internal structure</div>'
    + '<div class="rsm-detail"></div>';
@@ -140,7 +140,7 @@
   }
 
   function build(container,data,title){
-    container.innerHTML=UI;
+    container.innerHTML=UI; (function(){var more=container.querySelector('.rsm-more'),phone=window.matchMedia('(max-width:700px)');function set(){more.open=!phone.matches;}set();if(phone.addEventListener){phone.addEventListener('change',set);}else if(phone.addListener){phone.addListener(set);}})();
     var q=function(s){return container.querySelector(s);};
     function rsmCV(n,f){try{var v=getComputedStyle(container).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}
     function rsmTheme(){try{var nl=rsmCV('--rsm-node-label','#2b2f33');cy.nodes().forEach(function(n){if(n.isParent()){n.style({'background-color':rsmCV('--rsm-parent-bg','#eef1f5'),'border-color':rsmCV('--rsm-parent-bd','#d4dae1'),'color':rsmCV('--rsm-parent-ink','#8a94a0')});}else{n.style('color',nl);}});cy.edges().style({'color':rsmCV('--rsm-edge-ink','#495057'),'text-background-color':rsmCV('--rsm-edge-labelbg','#fff')});reColour();}catch(e){}}

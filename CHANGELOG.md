@@ -4,6 +4,12 @@ All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD �
 
 Reconstructed 2026-10-31 from the repository's git history and tags. Note on early tagging: v0.6.1, v0.7.0 and v0.7.1 were never tagged (v0.7.0 was skipped), and **v0.7.3 was an erroneous duplicate tag placed on the v0.7.2 commit — it carries no separate release and is superseded by v0.7.4.**
 
+## 2027-01-02 — v0.7.7 — Phone layout: the map gets the full width
+
+- On phones the controls sit above the map instead of beside it, where they left only a thin strip for it. Area and search stay on show. Organisations, filters and the key open from one button.
+- Details of a selected organisation open over the bottom of the map on phones.
+- Tablets and computers are unchanged.
+
 ## 2026-12-27 — v0.7.6 — Dark-mode support
 
 - The dashboard now honours the site's user-controllable dark mode, which it previously ignored (it rendered as a light panel on a dark page). All chrome colours move onto `--rsm-*` tokens with a `[data-theme="dark"]` block and a `prefers-color-scheme` fallback, matching the family convention in `_Standards_Org/DESIGN.md`; light appearance is unchanged.
